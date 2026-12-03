@@ -10,6 +10,7 @@ mkdir -p "$OUT"
 APP="$PWD/build/Marginleaf.app"
 SAMPLE="$PWD/scripts/smoke-sample.md"
 
+if [[ "${SELFTEST:-0}" == "1" ]]; then
 # Comment script self-test: page JS is off, so this proves our injected script still runs.
 rm -f "$OUT/selftest.json" "$OUT/selftest.json.outline"
 MARGINLEAF_SELFTEST="$PWD/$OUT/selftest.json" "$APP/Contents/MacOS/Marginleaf" "$SAMPLE" >/dev/null 2>&1 &
@@ -20,6 +21,7 @@ cat "$OUT/selftest.json.window" 2>/dev/null | sed 's/^/SMOKE window: /'
 echo "SMOKE: outline -> $(cat "$OUT/selftest.json.outline" 2>/dev/null || echo 'no output')"
 pkill -x Marginleaf || true
 sleep 1
+fi
 
 start=$(python3 -c 'import time; print(time.time())')
 open -a "$APP" "$SAMPLE"

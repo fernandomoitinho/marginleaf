@@ -6,6 +6,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_like:
+        description: "Build as a release would (no self-test hook)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -30,9 +35,14 @@ jobs:
         run: brew install create-dmg
 
       - name: Build app and dmg
+        env:
+          RELEASE_LIKE: ${{ inputs.release_like }}
         run: |
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then VERSION="${GITHUB_REF_NAME#v}"; else VERSION="0.0.0-dev"; fi
-          VERSION="$VERSION" BUILD="$GITHUB_RUN_NUMBER" bash scripts/make-app.sh
+          # The self-test hook goes into branch builds only, never into a release.
+          if [[ "$GITHUB_REF_TYPE" == "tag" || "${RELEASE_LIKE:-}" == "true" ]]; then SELFTEST=0; else SELFTEST=1; fi
+          echo "SELFTEST=$SELFTEST" >> "$GITHUB_ENV"
+          SELFTEST="$SELFTEST" VERSION="$VERSION" BUILD="$GITHUB_RUN_NUMBER" bash scripts/make-app.sh
 
       - name: Smoke test (launch, memory, screenshots)
         continue-on-error: true

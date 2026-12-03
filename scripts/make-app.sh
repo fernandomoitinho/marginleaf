@@ -7,8 +7,17 @@ cd "$(dirname "$0")/.."
 VERSION="${VERSION:-0.0.0-dev}"
 BUILD="${BUILD:-1}"
 
-swift build -c release --arch arm64
-BIN="$(swift build -c release --arch arm64 --show-bin-path)/Marginleaf"
+# SELFTEST=1 compiles in the CI self-test hook (MARGINLEAF_SELFTEST). Releases are built without it.
+FLAGS=(-c release --arch arm64)
+if [[ "${SELFTEST:-0}" == "1" ]]; then FLAGS+=(-Xswiftc -DSELFTEST); fi
+
+swift build "${FLAGS[@]}"
+BIN="$(swift build "${FLAGS[@]}" --show-bin-path)/Marginleaf"
+
+if [[ "${SELFTEST:-0}" != "1" ]] && grep -a -q MARGINLEAF_SELFTEST "$BIN"; then
+  echo "error: the self-test hook is in a build that should not have it" >&2
+  exit 1
+fi
 
 rm -rf build
 APP="build/Marginleaf.app"
@@ -16,6 +25,9 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Marginleaf"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" Resources/Info.plist > "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist"
+
+# Licences travel with the binary.
+cp LICENSE THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/"
 
 # Icon: Resources/AppIcon.iconset holds every size Apple expects (16 to 512 at 1x and 2x),
 # pre-rendered from AppIcon.png (1024px) with Lanczos resampling so small sizes stay sharp.

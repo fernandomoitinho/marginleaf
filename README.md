@@ -9,7 +9,7 @@ It opens fast, stays small, and does one thing: show a note nicely, or show its 
 ## Features
 
 - **Preview and Source** are the same file in two views. `Cmd+E` switches between them.
-- **Preview:** GitHub-flavoured Markdown (tables, task lists, footnotes, strikethrough, autolinks), images next to the note, light and dark mode that follows the system, prose in a readable column while tables and code use the full window width.
+- **Preview:** GitHub-flavoured Markdown (tables, task lists, strikethrough, autolinks), images next to the note or from the web, light and dark mode that follows the system, prose in a readable column while tables and code use the full window width.
 - **Source:** a plain native text view with light Markdown colouring. No toolbar, no autocomplete, built to stay responsive on large files.
 - **Inline comments**, in both Preview and Source:
   - Select text and press `Option+Cmd+M` (or right-click → Comment), write, `Cmd+Enter` saves.
@@ -85,4 +85,4 @@ Issues and pull requests are welcome. Please run `swift test` first and keep the
 
 ## Credits and license
 
-MIT, see [LICENSE](LICENSE). Markdown rendering by GitHub's [cmark-gfm](https://github.com/github/cmark-gfm) through [swift-cmark](https://github.com/swiftlang/swift-cmark) (BSD-2-Clause).
+MIT, see [LICENSE](LICENSE). Markdown rendering by GitHub's [cmark-gfm](https://github.com/github/cmark-gfm) through [swift-cmark](https://github.com/swiftlang/swift-cmark) (BSD-2-Clause). Licence texts for bundled code are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), which also ships inside the app.

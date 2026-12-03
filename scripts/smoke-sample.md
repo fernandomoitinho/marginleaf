@@ -32,6 +32,4 @@ print(greeting)
 
 ---
 
-A sentence with a footnote.[^1]
-
-[^1]: The note itself, at the bottom of the page.
+A sentence with ~~struck~~ text.

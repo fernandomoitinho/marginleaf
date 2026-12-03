@@ -16,7 +16,9 @@ public enum Renderer {
     public static func html(from markdown: String, sourcepos: Bool = false) -> String {
         cmark_gfm_core_extensions_ensure_registered()
 
-        var options = CMARK_OPT_FOOTNOTES
+        // Footnotes stay off: cmark's footnote parsing has a use-after-free (GHSA-84x9-qqwv-3w4q)
+        // that swift-cmark has not picked up yet. Turn CMARK_OPT_FOOTNOTES back on once it has.
+        var options = CMARK_OPT_DEFAULT
         if sourcepos { options |= CMARK_OPT_SOURCEPOS }
         guard let parser = cmark_parser_new(options) else { return "" }
         defer { cmark_parser_free(parser) }
