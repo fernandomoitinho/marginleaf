@@ -510,10 +510,13 @@ final class DocumentWindowController: NSWindowController, NSTextViewDelegate, WK
             setPreviewFraction(fraction)
         }
         comments.applyHighlights()
-        MermaidRenderer.render(in: webView) { [weak self] count in self?.pageHasDiagrams = count > 0 }
-        #if SELFTEST
-        if let out = ProcessInfo.processInfo.environment["MARGINLEAF_SELFTEST"] { runSelfTest(writingTo: out) }
-        #endif
+        MermaidRenderer.render(in: webView) { [weak self] count in
+            self?.pageHasDiagrams = count > 0
+            // After the diagrams: the self-test quits the app when it is done.
+            #if SELFTEST
+            if let out = ProcessInfo.processInfo.environment["MARGINLEAF_SELFTEST"] { self?.runSelfTest(writingTo: out) }
+            #endif
+        }
     }
 
     #if SELFTEST
