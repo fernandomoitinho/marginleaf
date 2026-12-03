@@ -26,6 +26,9 @@ cp "$BIN" "$APP/Contents/MacOS/Marginleaf"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" Resources/Info.plist > "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist"
 
+# Mermaid (MIT), read only when a note contains a diagram.
+cp Resources/mermaid.min.js "$APP/Contents/Resources/mermaid.min.js"
+
 # Licences travel with the binary.
 cp LICENSE THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/"
 

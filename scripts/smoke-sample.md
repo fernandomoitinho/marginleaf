@@ -33,3 +33,12 @@ print(greeting)
 ---
 
 A sentence with ~~struck~~ text.
+
+## Diagram
+
+```mermaid
+flowchart LR
+  A[Note] --> B{Has a diagram?}
+  B -- yes --> C[Draw it]
+  B -- no --> D[Show as is]
+```
