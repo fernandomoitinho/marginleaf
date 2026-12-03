@@ -493,9 +493,12 @@ final class DocumentWindowController: NSWindowController, NSTextViewDelegate, WK
             setPreviewFraction(fraction)
         }
         comments.applyHighlights()
+        #if SELFTEST
         if let out = ProcessInfo.processInfo.environment["MARGINLEAF_SELFTEST"] { runSelfTest(writingTo: out) }
+        #endif
     }
 
+    #if SELFTEST
     /// CI only: select the first paragraph, ask the comment script about it, highlight it,
     /// write what came back and quit. Proves the injected script runs with page JS disabled.
     private func runSelfTest(writingTo path: String) {
@@ -548,6 +551,8 @@ final class DocumentWindowController: NSWindowController, NSTextViewDelegate, WK
         }
         try? out.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
     }
+
+    #endif
 
     func webView(_ webView: WKWebView,
                  decidePolicyFor navigationAction: WKNavigationAction,
@@ -739,6 +744,7 @@ final class DocumentWindowController: NSWindowController, NSTextViewDelegate, WK
         window?.makeFirstResponder(textView)
     }
 
+    #if SELFTEST
     /// CI only: ask the preview to scroll to the last heading and report where it landed.
     private func runOutlineSelfTest(writingTo path: String) {
         guard let last = Outline.headings(in: markdownDoc?.text ?? "").last else {
@@ -752,6 +758,8 @@ final class DocumentWindowController: NSWindowController, NSTextViewDelegate, WK
             NSApp.terminate(nil)
         }
     }
+
+    #endif
 
     // MARK: Zoom
 

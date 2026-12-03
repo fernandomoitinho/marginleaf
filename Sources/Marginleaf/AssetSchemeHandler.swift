@@ -1,25 +1,19 @@
 import AppKit
 import UniformTypeIdentifiers
 import WebKit
+import MarginleafCore
 
 /// Serves images next to the open note to the preview, under `marginleaf://doc/...`.
 ///
 /// The web view never gets file access. Only image files inside the note's own
-/// folder (or below it) are handed over, and `..` can't climb out of it.
+/// folder (or below it) are handed over; neither `..` nor a symlink can lead out of it.
 final class AssetSchemeHandler: NSObject, WKURLSchemeHandler {
     var root: URL?
 
     /// Maps `marginleaf://doc/some/path` to a file under `root`, or nil if it escapes.
     func fileURL(for url: URL) -> URL? {
         guard let root else { return nil }
-        let rootPath = root.standardizedFileURL.path
-        let relative = String(url.path.dropFirst()) // url.path is already percent-decoded
-        let candidate = root.appendingPathComponent(relative).standardizedFileURL
-        let path = candidate.path
-        guard path == rootPath || path.hasPrefix(rootPath.hasSuffix("/") ? rootPath : rootPath + "/") else {
-            return nil
-        }
-        return candidate
+        return AssetPath.file(String(url.path.dropFirst()), under: root) // url.path is already percent-decoded
     }
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {

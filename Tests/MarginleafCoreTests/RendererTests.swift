@@ -27,9 +27,11 @@ final class RendererTests: XCTestCase {
         XCTAssertTrue(html.contains("<a href=\"https://example.com\">"), html)
     }
 
-    func testFootnote() {
+    /// Off until swift-cmark has the fix for GHSA-84x9-qqwv-3w4q.
+    func testFootnotesAreNotParsed() {
         let html = Renderer.html(from: "Text[^1]\n\n[^1]: The note.\n")
-        XCTAssertTrue(html.contains("footnote"), html)
+        XCTAssertFalse(html.contains("class=\"footnote"), html)
+        XCTAssertTrue(html.contains("Text[^1]"), html)
         XCTAssertTrue(html.contains("The note."), html)
     }
 
